@@ -1,0 +1,399 @@
+:root {
+  color-scheme: dark;
+  --ink: #f4f8fb;
+  --muted: #a9c3d6;
+  --panel: rgba(4, 20, 38, 0.86);
+  --acc: #ffd400;
+  --bad: #ff4a3d;
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #06182a;
+  color: var(--ink);
+  font: 16px/1.5 Barlow, system-ui, sans-serif;
+}
+
+button {
+  font: inherit;
+}
+
+/* ---------- full-screen layers: 3D canvas and goggle overlays ---------- */
+
+#c {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+/* dark vignette of the goggle rims; tinted when the camera is underwater */
+#goggles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 82% 88% at 50% 46%,
+    transparent 58%,
+    rgba(2, 10, 20, 0.45) 86%,
+    rgba(2, 8, 16, 0.85) 100%
+  );
+  transition: background-color 0.35s;
+}
+
+#goggles.under {
+  background-color: rgba(0, 95, 125, 0.22);
+}
+
+/* goggle lens tint (set from JS) */
+#lens {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: background-color 0.3s, opacity 0.3s;
+}
+
+/* white flash when you hit the water */
+#flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: #eaf8ff;
+  opacity: 0;
+}
+
+/* ---------- top bar ---------- */
+
+#top {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  pointer-events: none;
+}
+
+#brand {
+  font: 700 24px/1 'Barlow Condensed', sans-serif;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+}
+
+#brand span {
+  color: var(--acc);
+}
+
+.tb {
+  display: flex;
+  gap: 8px;
+}
+
+.chip {
+  pointer-events: auto;
+  background: rgba(4, 20, 38, 0.72);
+  color: var(--ink);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 999px;
+  padding: 0 18px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+/* ---------- big race caption ("Take your marks", "False start") ---------- */
+
+#cap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 28%;
+  text-align: center;
+  font: italic 700 clamp(36px, 7vw, 68px)/1 'Barlow Condensed', sans-serif;
+  text-shadow: 0 2px 20px rgba(0, 0, 0, 0.7);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+  padding: 0 16px;
+}
+
+#cap.on {
+  opacity: 1;
+}
+
+#cap.bad {
+  color: var(--bad);
+}
+
+/* ---------- menu / result panel ---------- */
+
+#panel {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100vh - 90px);
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  padding: 22px 24px;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+#panel.hide {
+  display: none;
+}
+
+h1 {
+  font: 700 clamp(38px, 6vw, 52px)/1.05 'Barlow Condensed', sans-serif;
+  margin: 0 0 8px;
+}
+
+p {
+  margin: 0 0 8px;
+}
+
+.lede {
+  color: #d6e6f1;
+  max-width: 62ch;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+kbd {
+  font: 600 13px/1 Barlow, sans-serif;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  padding: 3px 6px;
+  color: var(--ink);
+}
+
+/* result times */
+.big {
+  font: 700 clamp(68px, 15vw, 108px)/0.95 'Barlow Condensed', sans-serif;
+  color: var(--acc);
+}
+
+.big small {
+  font-size: 0.38em;
+  color: var(--muted);
+  margin-left: 4px;
+}
+
+.big.alt {
+  color: #fff;
+}
+
+.big.bad {
+  color: var(--bad);
+  font-size: clamp(52px, 11vw, 80px);
+}
+
+.times {
+  display: flex;
+  gap: 30px;
+  flex-wrap: wrap;
+  align-items: flex-end;
+}
+
+.times .big {
+  font-size: clamp(56px, 12vw, 92px);
+}
+
+.lbl {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.verdict {
+  font: 600 22px/1.25 'Barlow Condensed', sans-serif;
+  margin: 6px 0 2px;
+}
+
+/* buttons */
+.row {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.btn {
+  background: var(--acc);
+  color: #071a2c;
+  border: 0;
+  border-radius: 12px;
+  min-height: 52px;
+  padding: 0 28px;
+  font: 700 23px/1 'Barlow Condensed', sans-serif;
+  cursor: pointer;
+}
+
+.btn:hover {
+  filter: brightness(1.08);
+}
+
+.btn:focus-visible,
+.chip:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* stats row and history bars */
+.stats {
+  display: flex;
+  gap: 26px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.stats b {
+  display: block;
+  color: var(--ink);
+  font: 700 28px/1.1 'Barlow Condensed', sans-serif;
+}
+
+.bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 54px;
+  margin-top: 14px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.bars i {
+  flex: 1;
+  max-width: 34px;
+  background: #3384c0;
+  border-radius: 3px 3px 0 0;
+  min-height: 3px;
+}
+
+.bars i.best {
+  background: var(--acc);
+}
+
+.bars i.fs {
+  background: var(--bad);
+}
+
+.credits {
+  margin: 14px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.credits b {
+  color: #d6e6f1;
+  font-weight: 600;
+}
+
+/* options: lane, lens, lens color (segmented buttons) */
+.opts {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  display: grid;
+  gap: 10px;
+}
+
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 8px 14px;
+  flex-wrap: wrap;
+}
+
+.opt[hidden] {
+  display: none;
+}
+
+.ol {
+  color: var(--muted);
+  font-size: 14px;
+  min-width: 92px;
+}
+
+.seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.seg button {
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  font: 700 18px/1 'Barlow Condensed', sans-serif;
+  cursor: pointer;
+}
+
+.seg button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.seg button[aria-pressed='true'] {
+  background: var(--acc);
+  border-color: var(--acc);
+  color: #071a2c;
+}
+
+.seg button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+.seg .sw {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.seg .sw i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  display: inline-block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cap,
+  #goggles,
+  #lens {
+    transition: none;
+  }
+}
