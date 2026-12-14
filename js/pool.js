@@ -91,7 +91,7 @@ function wall(w, x, z, ry) {
   m.rotation.y = ry;
   scene.add(m);
 
-  const band = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.36), mat('#1c5b95', { roughness: 0.4 }));
+  const band = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.36), mat('#1c5b95', { roughness: 0.4, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4 }));
   band.position.set(x, 0.12, z);
   band.rotation.y = ry;
   band.translateZ(0.004);
@@ -106,10 +106,11 @@ wall(25, 0, 0, PI);
 const deckMat = mat('#d7dde2', { roughness: 0.55 });
 const coping = mat('#f4f6f8', { roughness: 0.4 });
 const deckH = DEPTH + DECK + 0.5, deckY = (DECK - DEPTH - 0.5) / 2;
-box(23, deckH, 70, deckMat, -24, deckY, -25);
-box(23, deckH, 70, deckMat, 24, deckY, -25);
-box(25, deckH, 12, deckMat, 0, deckY, 6);
-box(25, deckH, 8, deckMat, 0, deckY, -54);
+// deck blocks sit 5 cm behind the tiled walls: coplanar faces z-fight (flicker) far from the camera; the coping hides the gap
+box(23, deckH, 70, deckMat, -24.05, deckY, -25);
+box(23, deckH, 70, deckMat, 24.05, deckY, -25);
+box(25, deckH, 12, deckMat, 0, deckY, 6.05);
+box(25, deckH, 8, deckMat, 0, deckY, -54.05);
 box(0.35, 0.04, 50.7, coping, -12.68, DECK + 0.02, -25);
 box(0.35, 0.04, 50.7, coping, 12.68, DECK + 0.02, -25);
 box(25.7, 0.04, 0.35, coping, 0, DECK + 0.02, 0.17);
@@ -208,6 +209,9 @@ const caustics = new THREE.Mesh(
     transparent: true,
     depthWrite: false,
     blending: THREE.AdditiveBlending,
+    polygonOffset: true, // stops flicker against the floor 1 cm below
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -4,
     vertexShader: /* glsl */ `
       varying vec3 vW;
       void main() {

@@ -9,10 +9,6 @@ const bannerTex = canvasTex(1024, 64, (g, w, h) => {
   g.fillRect(0, 0, w, h);
   g.fillStyle = '#ffd400';
   g.fillRect(0, h - 8, w, 8);
-  g.fillStyle = '#fff';
-  g.font = '700 40px "Barlow Condensed",sans-serif';
-  g.textBaseline = 'middle';
-  for (let x = 20; x < w; x += 512) g.fillText('Aquatics championships 2026', x, h / 2 - 3);
 });
 bannerTex.wrapS = THREE.RepeatWrapping;
 

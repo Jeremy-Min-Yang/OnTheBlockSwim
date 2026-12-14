@@ -272,7 +272,7 @@ function noReaction() {
 const fmt = (x) => x.toFixed(3);
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
 
-// stats row and the bar chart of the last 16 starts
+// stats row and the bar chart of the last 16 starts (colour by reaction: great < 0.19 s, good < 0.24 s, slow, false start)
 function statHTML() {
   const ok = stats.hist.filter((x) => x > 0), last = ok.slice(-5);
   const avg = last.length ? last.reduce((a, b) => a + b, 0) / last.length : null;
@@ -280,8 +280,8 @@ function statHTML() {
   const h = stats.hist.slice(-16);
   const mx = Math.max(0.35, ...h.filter((x) => x > 0));
   const bar = (x) => x < 0
-    ? '<i class="fs" style="height:100%" title="False start"></i>'
-    : `<i class="${x === stats.best ? 'best' : ''}" style="height:${Math.round((x / mx) * 100)}%" title="${fmt(x)} s"></i>`;
+    ? '<i class="fs" style="height:100%" data-t="False start" aria-label="False start"></i>'
+    : `<i class="${x < 0.19 ? 'great' : x < 0.24 ? 'good' : 'slow'}${x === stats.best ? ' best' : ''}" style="height:${Math.round((x / mx) * 100)}%" data-t="${fmt(x)} s" aria-label="${fmt(x)} s"></i>`;
   const bars = h.length
     ? `<div class="bars" aria-label="Your last starts, taller is slower">${h.map(bar).join('')}</div>`
     : '';
@@ -360,10 +360,10 @@ function showResult(r) {
         <div><div class="big">${fmt(r.rt)}<small>s</small></div><span class="lbl">Reaction</span></div>
         <div><div class="big alt">${(r.rt + DRIVE).toFixed(2)}<small>s</small></div><span class="lbl">Block time</span></div>
       </div>`;
-    const v = r.rt < 0.15 ? 'Electric. That is a trained sprinter’s reflex.'
-      : r.rt < 0.19 ? 'Sharp start, right with the best of the field.'
-      : r.rt < 0.24 ? 'Solid. Quicker than most people.'
-      : r.rt < 0.3 ? 'A touch late off the blocks.'
+    const v = r.rt < 0.15 ? 'Cheating?'
+      : r.rt < 0.19 ? 'Top of the line.'
+      : r.rt < 0.24 ? 'Quicker than most people.'
+      : r.rt < 0.3 ? 'A touch late.'
       : 'The field was already in the water.';
     verdict = `<p class="verdict">${v}</p>
       <p class="hint">${ORD[r.rplace]} of 8 to react · ${ORD[r.place]} off the blocks${stats.best === r.rt ? ' · new personal best' : ''}</p>
@@ -373,11 +373,9 @@ function showResult(r) {
     verdict = `<p class="verdict">${fmt(r.rt)} s is faster than a human can react to a sound (under 0.100 s), so it counts as a guess.</p>`;
   } else if (r.kind === 'early') {
     head = `<div class="big bad">False start</div>`;
-    verdict = `<p class="verdict">You moved before the beep. Disqualified.</p>
-      <p class="hint">Real starters vary the hold, so don’t try to time it.</p>`;
+    verdict = `<p class="verdict">You moved before the beep. Disqualified.</p>;`
   } else {
     head = `<div class="big bad">No start</div>`;
-    verdict = `<p class="verdict">The beep went and you stayed on the blocks.</p>`;
   }
 
   panel.innerHTML = `${head}${verdict}${statHTML()}
