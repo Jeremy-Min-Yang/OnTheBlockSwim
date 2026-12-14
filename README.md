@@ -8,6 +8,8 @@ Run it from a local web server. The page fetches `swimmer.json` and `sounds/*.mp
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
+Try it here: https://ontheblockswim.vercel.app/
+
 ## Files
 
 | File | What it does |
