@@ -4,7 +4,9 @@
              -> 'go' (beep has sounded) -> 'dove' (you left the block) -> 'done' (result shown)
            A press during 'marks' before the beep is a false start. */
 
-const DRIVE = 0.44; // estimated push time from reaction to feet leaving the block (s)
+// estimated push from first movement to feet leaving the block (s). Tuned to race data, not lab studies:
+// a 0.13 s reaction gives 0.55 (fastest sprinters), 0.23 s gives 0.65 (average Olympic Trials finalist).
+const DRIVE = 0.42;
 let state = 'menu';
 let raceId = 0; // bumped on every new race / false start so stale timers do nothing
 let beepPerf = null; // performance.now() time the beep reaches your ears
@@ -165,7 +167,7 @@ function onGo() {
   });
   for (const o of opps) {
     o.rt = clamp(0.21 + gauss() * 0.03, 0.14, 0.31);
-    o.drive = clamp(DRIVE + gauss() * 0.025, 0.38, 0.52);
+    o.drive = clamp(DRIVE + gauss() * 0.025, 0.36, 0.5);
     at(o.rt * 1000, () => (o.dive = performance.now()));
   }
   at(250, () => {
@@ -357,8 +359,8 @@ function showResult(r) {
   let head, verdict;
   if (r.kind === 'ok') {
     head = `<div class="times">
-        <div><div class="big">${fmt(r.rt)}<small>s</small></div><span class="lbl">Reaction</span></div>
-        <div><div class="big alt">${(r.rt + DRIVE).toFixed(2)}<small>s</small></div><span class="lbl">Block time</span></div>
+        <div><div class="big">${fmt(r.rt)}<small>s</small></div><span class="lbl">Reaction to beep</span></div>
+        <div><div class="big alt">${(r.rt + DRIVE).toFixed(2)}<small>s</small></div><span class="lbl">Block time · scoreboard RT</span></div>
       </div>`;
     const v = r.rt < 0.15 ? 'Cheating?'
       : r.rt < 0.19 ? 'Top of the line.'
@@ -367,7 +369,7 @@ function showResult(r) {
       : 'The field was already in the water.';
     verdict = `<p class="verdict">${v}</p>
       <p class="hint">${ORD[r.rplace]} of 8 to react · ${ORD[r.place]} off the blocks${stats.best === r.rt ? ' · new personal best' : ''}</p>
-      <p class="hint">Block time is what pool scoreboards show: when your feet leave the block. It is your reaction plus an estimated ${DRIVE.toFixed(2)} s push. Elite swimmers leave in about 0.60–0.70 s.</p>`;
+      <p class="hint">Block time is what pool scoreboards show as RT: beep to feet leaving the block. It is your reaction plus an estimated ${DRIVE.toFixed(2)} s push. Finalists at major meets leave in about 0.58–0.70 s, the fastest sprinters around 0.55 s.</p>`;
   } else if (r.kind === 'anti') {
     head = `<div class="big bad">False start</div>`;
     verdict = `<p class="verdict">${fmt(r.rt)} s is faster than a human can react to a sound (under 0.100 s), so it counts as a guess.</p>`;

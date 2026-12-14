@@ -23,6 +23,8 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | `js/audio.js` | Web Audio graph, synthesized crowd and effects, start beep, starter call from `sounds/marks.mp3` |
 | `js/game.js` | Race state machine, results and stats, menu / result panel, input, main loop, startup |
 | `swimmer.json` | Rigged swimmer model in glTF format, with `stand`, `crouch` and `stream` poses |
+| `favicon.svg` | Tab icon: stopwatch mark, meant to be shared by every sport in the series |
+| `favicon.svg` | Tab icon: stopwatch mark, meant to be shared by every sport in the series |
 | `vendor/` | three.js r128, GLTFLoader and SkeletonUtils (MIT), hosted locally so no third-party CDN sees visitors |
 | `vercel.json` | Privacy and security headers for hosting on Vercel |
 | `sounds/` | `crowd.mp3` (looping crowd), `marks.mp3` (step-up tone, "take your marks", beep) |

@@ -134,8 +134,8 @@ function drawBoard(res) {
   g.fillText('Lane', 34, 100);
   g.fillText('Name', 130, 100);
   g.textAlign = 'right';
-  g.fillText('React', 690, 100);
-  g.fillText('Block', 850, 100);
+  g.fillText('Reflex', 690, 100); // beep to first movement
+  g.fillText('RT', 850, 100); // what real pool boards call RT: beep to feet leaving the block
   g.fillText('Pos', 980, 100);
 
   for (let l = 1; l <= 8; l++) {
