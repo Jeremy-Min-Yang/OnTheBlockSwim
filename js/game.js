@@ -538,12 +538,6 @@ function loop(now) {
 syncMute();
 loadSounds();
 loadSwimmerModel();
-if (document.fonts) {
-  // the scoreboard canvas was drawn before the font arrived
-  document.fonts.load('700 40px "Barlow Condensed"').then(() => {
-    if (state === 'menu') drawBoard(null);
-  }).catch(() => {});
-}
 for (let i = 0; i < BN; i++) seedBubble(i, true);
 syncLaneText();
 applyLens();

@@ -23,8 +23,14 @@ python3 -m http.server 8000   # then open http://localhost:8000
 | `js/audio.js` | Web Audio graph, synthesized crowd and effects, start beep, starter call from `sounds/marks.mp3` |
 | `js/game.js` | Race state machine, results and stats, menu / result panel, input, main loop, startup |
 | `swimmer.json` | Rigged swimmer model in glTF format, with `stand`, `crouch` and `stream` poses |
+| `vendor/` | three.js r128, GLTFLoader and SkeletonUtils (MIT), hosted locally so no third-party CDN sees visitors |
+| `vercel.json` | Privacy and security headers for hosting on Vercel |
 | `sounds/` | `crowd.mp3` (looping crowd), `marks.mp3` (step-up tone, "take your marks", beep) |
 
 The `js/` files are plain scripts that share one global scope, so their order in `index.html` matters: each file can use anything defined in the files loaded before it. Startup runs from the end of `game.js`.
 
 Race flow: `menu` → `prep` (whistles, step up) → `marks` (waiting for the beep) → `go` → `dove` → `done`.
+
+## Privacy
+
+The game collects nothing. Lane, lens, mute setting and your start history are saved only in your own browser (`localStorage`) and never leave your device. The page loads every file from this site, with no analytics, cookies, fonts or CDN requests to anyone else.

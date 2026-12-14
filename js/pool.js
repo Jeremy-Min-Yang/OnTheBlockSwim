@@ -400,7 +400,7 @@ for (let i = 0; i < 10; i++) {
     c.lineWidth = 4;
     c.strokeRect(4, 4, w - 8, h - 8);
     c.fillStyle = '#ffffff';
-    c.font = '700 118px "Barlow Condensed",sans-serif';
+    c.font = '700 118px "Arial Narrow","Helvetica Neue",Arial,sans-serif';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillText(String(i), w / 2, h / 2 + 6);

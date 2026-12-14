@@ -111,7 +111,7 @@ if (ME !== 4) {
 
 // res: null for the start list, or {rt, blk, pos} each keyed by lane
 function drawBoard(res) {
-  const g = bctx, W = 1024, H = 456, F = '"Barlow Condensed",sans-serif';
+  const g = bctx, W = 1024, H = 456, F = '"Arial Narrow","Helvetica Neue",Arial,sans-serif';
   g.fillStyle = '#02050a';
   g.fillRect(0, 0, W, H);
   g.fillStyle = '#0c2f55';
